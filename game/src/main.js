@@ -21,9 +21,14 @@ const state = {
   particles: [],
   numbers: [],
   shake: 0,
+  hitstop: 0,
   time: 0,
   showRanges: false,
 };
+
+canvas.addEventListener('pointerdown', () => {
+  if (state.phase === 'title' || state.phase === 'ko') resetRound();
+});
 
 function seeded(seed) {
   let value = seed >>> 0;
@@ -53,16 +58,19 @@ function resolveHit(attacker, defender) {
   state.numbers.push({ x, y: y - 30, value: result.damage, guarded: result.guarded, life: 0.8, maxLife: 0.8,
     color: result.guarded ? '#bfeaff' : '#fff0d2' });
   state.shake = result.guarded ? 4 : 11;
+  state.hitstop = result.guarded ? 0.04 : 0.1;
   document.getElementById('status').textContent = `${attacker.palette.name} hits for ${result.damage}`;
 }
 
 function finishRound(winner) {
   state.phase = 'ko';
   state.winner = winner;
-  if (winner) winner.wins += 1;
+  if (winner) winner.wins = Math.min(2, winner.wins + 1);
 }
 
 function resetRound() {
+  if (state.phase === 'ko') state.round = Math.min(3, state.round + 1);
+  state.hitstop = 0;
   state.left = makeFighter('p1', 420, 1, PALETTE.cinder);
   state.right = makeFighter('p2', 860, -1, PALETTE.tide);
   state.clock = ROUND_SECONDS;
@@ -74,6 +82,11 @@ function resetRound() {
 
 function update(dt) {
   state.time += dt;
+  if (state.hitstop > 0) {
+    state.hitstop = Math.max(0, state.hitstop - dt);
+    input.endFrame();
+    return;
+  }
   state.shake = Math.max(0, state.shake - dt * 36);
   if (state.phase === 'title') {
     const a = input.actions('p1');
@@ -101,9 +114,11 @@ function update(dt) {
   for (const n of state.numbers) { n.y -= 52 * dt; n.life -= dt; }
   state.numbers = state.numbers.filter((n) => n.life > 0);
 
-  if (state.right.health <= 0) finishRound(state.left);
+  if (state.left.health <= 0 && state.right.health <= 0) finishRound(null);
+  else if (state.right.health <= 0) finishRound(state.left);
   else if (state.left.health <= 0) finishRound(state.right);
-  else if (state.clock <= 0) finishRound(state.left.health >= state.right.health ? state.left : state.right);
+  else if (state.clock <= 0) finishRound(state.left.health === state.right.health ? null :
+    (state.left.health > state.right.health ? state.left : state.right));
   input.endFrame();
 }
 

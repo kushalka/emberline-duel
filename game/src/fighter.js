@@ -69,11 +69,12 @@ function attackHit(fighter, opponent) {
   if (!fighter.attack || fighter.attack.hit) return null;
   const move = MOVES[fighter.attack.name];
   if (fighter.attack.time < move.windup) return null;
+  if (fighter.attack.time > move.windup + move.active) return null;
   const center = fighter.x + fighter.facing * 34;
   const target = opponent.x;
   const distance = Math.abs(target - center);
   const verticalReach = FIGHTER.height + (fighter.attack.name === 'upper' ? 40 : 0);
-  if (distance > move.range || -fighter.y - opponent.y > verticalReach) return null;
+  if (distance > move.range || Math.abs(fighter.y - opponent.y) > verticalReach) return null;
   const result = takeHit(opponent, fighter.attack.name, fighter.x);
   fighter.attack.hit = true;
   return result;

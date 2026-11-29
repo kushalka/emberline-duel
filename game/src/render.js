@@ -227,7 +227,7 @@ function drawParticles(ctx, particles, numbers) {
 }
 
 function drawKo(ctx, state) {
-  const winner = state.winner?.palette ?? PALETTE.cinder;
+  const winner = state.winner?.palette ?? null;
   ctx.fillStyle = 'rgba(6,9,20,0.62)';
   ctx.fillRect(0, 0, VIEW.width, VIEW.height);
   ctx.textAlign = 'center';
@@ -235,8 +235,8 @@ function drawKo(ctx, state) {
   ctx.fillStyle = '#fff0d2';
   ctx.fillText('K.O.', VIEW.width / 2, 334);
   ctx.font = 'bold 42px system-ui, sans-serif';
-  ctx.fillStyle = winner.trim;
-  ctx.fillText(`${winner.name} WINS`, VIEW.width / 2, 404);
+  ctx.fillStyle = winner ? winner.trim : '#fff6df';
+  ctx.fillText(winner ? `${winner.name} WINS` : 'DRAW', VIEW.width / 2, 404);
   ctx.font = '20px system-ui, sans-serif';
   ctx.fillStyle = 'rgba(255,255,255,0.8)';
   ctx.fillText('PRESS R FOR A REMATCH', VIEW.width / 2, 458);
